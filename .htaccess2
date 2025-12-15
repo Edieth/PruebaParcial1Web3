@@ -1,0 +1,127 @@
+# Configuración para que se conecte con la base de datos
+# #---------------------------------------------------------------------
+# /En el archivo conexion.inc se colocan los datos para el ingreso de usuario,
+# contraseña y puerto de conexión de MySQL
+# $servidor  = "127.0.0.1";
+#     $basedatos = "mybox2";
+#     $usuario   = "root";
+#     $contra    = "Utn123**";
+#     $puerto = 3306;
+# 
+# Configuracion de la base de datos
+# 
+# --Creación de la tabla de Usuarios
+# CREATE TABLE usuarios (
+# usuario VARCHAR(50) NOT NULL PRIMARY KEY,
+# contra CHAR(64) NOT NULL,
+# nombre VARCHAR(100) NOT NULL,
+# email VARCHAR(100) NOT NULL UNIQUE,
+# fecha_registro DATETIME DEFAULT CURRENT_TIMESTAMP);
+# 
+# --Creación de la tabla de Archivos
+# CREATE TABLE archivos (
+# id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+# usuario_id VARCHAR(50) NOT NULL,
+# nombre VARCHAR(255) NOT NULL,
+# comentario TEXT,
+# mime_type VARCHAR(100),
+# peso_bytes BIGINT UNSIGNED NOT NULL,
+# es_carpeta BOOLEAN NOT NULL DEFAULT FALSE,
+# carpeta_padre_id INT UNSIGNED DEFAULT NULL,
+# data LONGBLOB,
+# fecha_almacenado DATETIME DEFAULT CURRENT_TIMESTAMP,
+# FOREIGN KEY (usuario_id)
+#         REFERENCES usuarios (usuario)
+#         ON DELETE CASCADE,
+# FOREIGN KEY (carpeta_padre_id)
+#         REFERENCES archivos (id)
+#         ON DELETE CASCADE
+# );
+# 
+# 
+# #---------------------------------------------------------------------
+# # Configuracion para ser capaz de almacenar archivos de hasta 20MBytes
+# #---------------------------------------------------------------------
+# # Se debe modificar lo siguiente en XAMP, el archivo php.ini
+# 
+# ;;;;;;;;;;;;;;;;
+# ; File Uploads ;
+# ;;;;;;;;;;;;;;;;
+# 
+# ; Whether to allow HTTP file uploads.
+# ; https://php.net/file-uploads
+# file_uploads=On
+# 
+# ; Temporary directory for HTTP uploaded files (will use system default if not
+# ; specified).
+# ; https://php.net/upload-tmp-dir
+# upload_tmp_dir="C:\xampp\tmp"
+# 
+# ; Maximum allowed size for uploaded files.
+# ; https://php.net/upload-max-filesize
+# #----> upload_max_filesize=20M
+# 
+# ; Maximum number of files that can be uploaded via a single request
+# max_file_uploads=20
+# 
+#  Maximum size of POST data that PHP will accept.
+# ; Its value may be 0 to disable the limit. It is ignored if POST data reading
+# ; is disabled through enable_post_data_reading.
+# ; https://php.net/post-max-size
+# #----> post_max_size=20M
+# #Configuración de la subida de archivos con un tamaño no mayor a 20M en la consola de Docker
+# docker exec -it MySQLserver /bin/bash
+# cat /etc/my.cnf
+# cd /etc/mysql/conf.d/
+#  echo "[mysqld]" > upload.cnf
+# echo "max_allowed_packet = 20M" >> upload.cnf
+# cat upload.cnf
+# [mysqld]
+# max_allowed_packet = 20M
+# cd /
+# exit
+#  docker restart MySQLserver
+# 
+# #---------------------------------------------------------------------
+# # Configuracion para que solo se conecten 3 ips del lab
+# #---------------------------------------------------------------------
+# # 
+# # 'Allow from X.X.X.X': Permite el acceso solo a las IPs listadas.
+# #
+# Allow from X.X.X.X   # IP del Laboratorio 1
+# Allow from Y.Y.Y.Y   # IP del Laboratorio 2
+# Allow from Z.Z.Z.Z   # IP del Laboratorio 3
+# 
+# #---------------------------------------------------------------------
+# # FIN de Directivas de Control
+# #---------------------------------------------------------------------
+# # Impide navegar en los direcctorios del sitio
+# #---------------------------------------------------------------------
+# Options All -Indexes
+# 
+# #---------------------------------------------------------------------
+# # En caso de error presentar paginas personalizadas
+# #---------------------------------------------------------------------
+# ErrorDocument 400 http://localhost:8080/2025/mybox/errores/400.php
+# ErrorDocument 401 http://localhost:8080/2025/mybox/errores/403.php
+# ErrorDocument 403 http://localhost:8080/2025/mybox/errores/403.php
+# ErrorDocument 404 http://localhost:8080/2025/mybox/errores/404.php
+# ##ErrorDocument 500 http://localhost:8080/2025/mybox/errores/500.php
+# ErrorDocument 500 http://%{HTTP_HOST}%{REQUEST_URI}/errores/500.php
+# 
+# #---------------------------------------------------------------------
+# # Evita tener acceso a los archivos con las siguientes extensiones
+# #---------------------------------------------------------------------
+# <FilesMatch "(\.(bak|config|inc|ini|log|sh|sql)|~)$">
+#     Order allow,deny
+#     Deny from all
+#     Satisfy All
+# </FilesMatch>
+# 
+# #---------------------------------------------------------------------
+# # Puede activar las siguientes instrucciones en este archivo.
+# # Estas directivas fueron escritas en el archivo apache2.conf.
+# #---------------------------------------------------------------------
+# #RewriteEngine on
+# #RewriteCond %{HTTPS} !on
+# #RewriteRule (.*) https://%{HTTP_HOST}%{REQUEST_URI}
